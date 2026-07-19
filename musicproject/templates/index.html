@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Music Source Separation</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- Wavesurfer.js -->
+    <script src="https://unpkg.com/wavesurfer.js@7/dist/wavesurfer.min.js"></script>
+</head>
+<body>
+    <div class="background-elements">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="container">
+        <header class="fade-in">
+            <h1>Sonic<span class="gradient-text">Split</span></h1>
+            <p>AI-Powered Music Source Separation. Extract Vocals, Drums, and Bass with Studio Quality.</p>
+        </header>
+
+        <main>
+            <!-- Features Section -->
+            <section class="features-section fade-in" id="featuresSection">
+                <div class="feature-card">
+                    <div class="feature-icon">✨</div>
+                    <h3>Studio Quality</h3>
+                    <p>Powered by Hybrid Transformer Demucs AI models.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎛️</div>
+                    <h3>Remix Instantly</h3>
+                    <p>Mute, solo, and adjust volumes on the fly.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📥</div>
+                    <h3>Export Stems</h3>
+                    <p>Download individual instruments for your DAW.</p>
+                </div>
+            </section>
+
+            <!-- Upload Section -->
+            <section class="card upload-section fade-in" id="uploadSection">
+                <div class="drag-area" id="dragArea">
+                    <div class="icon">
+                        <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                    </div>
+                    <h2>Drag & Drop Audio File</h2>
+                    <p>or</p>
+                    <button class="btn primary-btn" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+                    <input type="file" id="fileInput" accept="audio/mp3, audio/wav, audio/flac" hidden>
+                    <p class="file-name" id="fileNameDisplay"></p>
+                </div>
+
+                <div class="controls">
+                    <label for="modeSelect">Processing Mode:</label>
+                    <select id="modeSelect" class="custom-select">
+                        <option value="fast">Fast (htdemucs) - Better for Laptops</option>
+                        <option value="quality">High Quality (htdemucs_ft) - Slower</option>
+                    </select>
+                </div>
+
+                <button id="processBtn" class="btn action-btn" disabled>Separate Audio</button>
+            </section>
+
+            <!-- Loading Indicator -->
+            <section class="loading-section hidden" id="loadingSection">
+                <div class="spinner"></div>
+                <h3>Processing Audio...</h3>
+                <p>This may take a few minutes depending on your hardware and audio length.</p>
+            </section>
+
+            <!-- Results Section (Remix Player) -->
+            <section class="card results-section hidden" id="resultsSection">
+                <div class="results-header">
+                    <h2>Remix Studio</h2>
+                    <div class="global-controls">
+                        <button id="playAllBtn" class="btn play-btn">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> Play All
+                        </button>
+                        <button id="stopAllBtn" class="btn stop-btn">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg> Stop All
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stems-container">
+                    <!-- Vocals -->
+                    <div class="stem-track" id="track-vocals">
+                        <div class="stem-info">
+                            <h3>🎤 Vocals</h3>
+                            <div class="stem-controls">
+                                <button class="btn icon-btn mute-btn" data-target="vocals" title="Mute">M</button>
+                                <button class="btn icon-btn solo-btn" data-target="vocals" title="Solo">S</button>
+                                <input type="range" class="volume-slider" data-target="vocals" min="0" max="1" step="0.01" value="1">
+                                <a id="download-vocals" class="btn icon-btn download-btn" download title="Download Stem">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="waveform" id="waveform-vocals"></div>
+                    </div>
+
+                    <!-- Drums -->
+                    <div class="stem-track" id="track-drums">
+                        <div class="stem-info">
+                            <h3>🥁 Drums</h3>
+                            <div class="stem-controls">
+                                <button class="btn icon-btn mute-btn" data-target="drums" title="Mute">M</button>
+                                <button class="btn icon-btn solo-btn" data-target="drums" title="Solo">S</button>
+                                <input type="range" class="volume-slider" data-target="drums" min="0" max="1" step="0.01" value="1">
+                                <a id="download-drums" class="btn icon-btn download-btn" download title="Download Stem">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="waveform" id="waveform-drums"></div>
+                    </div>
+
+                    <!-- Bass -->
+                    <div class="stem-track" id="track-bass">
+                        <div class="stem-info">
+                            <h3>🎸 Bass</h3>
+                            <div class="stem-controls">
+                                <button class="btn icon-btn mute-btn" data-target="bass" title="Mute">M</button>
+                                <button class="btn icon-btn solo-btn" data-target="bass" title="Solo">S</button>
+                                <input type="range" class="volume-slider" data-target="bass" min="0" max="1" step="0.01" value="1">
+                                <a id="download-bass" class="btn icon-btn download-btn" download title="Download Stem">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="waveform" id="waveform-bass"></div>
+                    </div>
+
+                    <!-- Other -->
+                    <div class="stem-track" id="track-other">
+                        <div class="stem-info">
+                            <h3>🎹 Other</h3>
+                            <div class="stem-controls">
+                                <button class="btn icon-btn mute-btn" data-target="other" title="Mute">M</button>
+                                <button class="btn icon-btn solo-btn" data-target="other" title="Solo">S</button>
+                                <input type="range" class="volume-slider" data-target="other" min="0" max="1" step="0.01" value="1">
+                                <a id="download-other" class="btn icon-btn download-btn" download title="Download Stem">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="waveform" id="waveform-other"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
