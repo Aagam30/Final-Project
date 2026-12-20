@@ -1,10 +1,10 @@
 # SonicSplit - AI Music Source Separation
 
-This project is a powerful, local web application that separates mixed audio files (MP3, WAV) into individual components: **Vocals, Drums, Bass, and Other**. It utilizes the state-of-the-art **Demucs** AI model for high-quality audio source separation.
+SonicSplit is a local web application that separates mixed audio files (MP3, WAV) into individual components: **Vocals, Drums, Bass, and Other**. It uses the **Demucs** model for audio source separation.
 
 ## 🌟 Features
 - **High-Quality Separation**: Uses `htdemucs` and `htdemucs_ft` models.
-- **Premium UI**: Modern dark mode with glassmorphism, smooth animations, and a responsive layout.
+- **Interface**: Dark theme, responsive layout and interactive mixer.
 - **Interactive Remix Studio**: 
   - Dynamic Waveform and Spectrogram visualization for each stem.
   - Individual stem volume controls, mute, and solo (Karaoke mode).
